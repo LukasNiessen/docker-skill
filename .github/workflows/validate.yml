@@ -1,0 +1,67 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check required files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f SKILL.md
+          test -f agents/openai.yaml
+          test -f README.md
+          test -f PHILOSOPHY.md
+          test -f LICENSE
+          test -f assets/logo.png
+          test -f assets/icon.png
+          for ref in \
+            references/secret-layer-leakage.md \
+            references/insecure-runtime-defaults.md \
+            references/base-image-drift.md \
+            references/bloated-fragile-images.md \
+            references/build-context-cache-risk.md \
+            references/dependency-package-drift.md \
+            references/sbom-signing-provenance-gaps.md \
+            references/validation-and-scanning.md \
+            references/multi-stage-patterns.md \
+            references/runtime-hardening.md \
+            references/examples-good.md \
+            references/examples-bad.md \
+            references/examples-neutral.md \
+            references/do-dont-patterns.md \
+            references/conditional/node-images.md \
+            references/conditional/python-images.md \
+            references/conditional/go-images.md \
+            references/conditional/java-jvm-images.md \
+            references/conditional/dotnet-images.md \
+            references/conditional/alpine-debian-distroless.md \
+            references/conditional/buildkit-buildx.md \
+            references/conditional/docker-compose.md \
+            references/conditional/registries.md
+          do
+            test -f "$ref"
+          done
+      - name: Check placeholders
+        shell: bash
+        run: |
+          ! grep -RInE 'TODO|PLACEHOLDER|TBD|FIXME' . --exclude-dir=.git
+      - name: Check frontmatter
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          text = Path("SKILL.md").read_text(encoding="utf-8")
+          assert text.startswith("---\n"), "SKILL.md must start with YAML frontmatter"
+          end = text.find("\n---", 4)
+          assert end != -1, "SKILL.md frontmatter must close"
+          fm = text[4:end].strip().splitlines()
+          keys = [line.split(":", 1)[0].strip() for line in fm if ":" in line]
+          assert keys == ["name", "description"], f"Unexpected frontmatter keys: {keys}"
+          PY

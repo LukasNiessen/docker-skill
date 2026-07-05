@@ -1,0 +1,10 @@
+interface:
+  display_name: "DockerShark"
+  short_description: "Secure, lean, reproducible Docker images"
+  icon_small: "./assets/icon.png"
+  icon_large: "./assets/logo.png"
+  brand_color: "#F45D48"
+  default_prompt: "Use $docker-skill to review this Dockerfile or image build for secrets, runtime hardening, size, cache, and supply-chain risks."
+
+policy:
+  allow_implicit_invocation: true
